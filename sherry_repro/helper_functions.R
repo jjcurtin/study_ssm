@@ -1,5 +1,5 @@
 #this script came from eric in eric/public/model_fitting folder
-# we are currently using these functions: init_par(), run_kf(), run_em()
+# we are currently using these functions: init_par(), run_kf(), run_em(), make_priors()
 
 # Initialize the parameter values (uses a fixed value obtained as a population average of early MARSS MLE fits)
 # Future work to incorporate multiple random initialization to evaluate if this leads to materially better fits
@@ -87,6 +87,10 @@ init_par <- function(dims){
 }
 
 # Take the MLE fits from other individuals and form prior distributions for the new subject
+# was edited by Sherry because of error:fitdist(iter_dist, dtruncnorm, method = "mle", start = list(mean = max(iter_dist), : 
+# the function mle failed to estimate the parameters, 
+# with the error code 1
+
 make_priors <- function(model,prior_dist,id,included_format=FALSE,included_list=c(),bound=TRUE){
   # Note: function was originally written for leave-one-out structure, so all other subject fits could be used
   # included_format structure was added to accommodate repeated cross validation, where a specific subset was used for fitting
@@ -134,12 +138,31 @@ make_priors <- function(model,prior_dist,id,included_format=FALSE,included_list=
         iter_label <- paste('u',j,sep='')
         iter_dist <- prior_dist[[iter_label]]
         # Used in the manuscript to address a few outliers that strongly affected the prior fitting
+        # the boundary was edited by Sherry because [-5, 5] cut out too many d2 (64%)
+        # so that the Fatal error: Log likelihood continues to drop. appear
+        # and the model can't converge when run_em
+        
+        # Data-driven outlier removal using 2 * IQR 
+        ### edited by Sherry below###
         if(bound){
-          d_lb <- -5
-          d_ub <- 5
-          iter_dist <- iter_dist[iter_dist > d_lb]
-          iter_dist <- iter_dist[iter_dist < d_ub]
+          q1 <- quantile(iter_dist, 0.25)
+          q3 <- quantile(iter_dist, 0.75)
+          iqr <- IQR(iter_dist)
+          
+          d_lb <- q1 - 2 * iqr
+          d_ub <- q3 + 2 * iqr
+          
+          n_before <- length(iter_dist)
+          
+          iter_dist <- iter_dist[
+            iter_dist >= d_lb & iter_dist <= d_ub
+          ]
+          
+          print(paste(iter_label, "Boundary:", d_lb, d_ub))
+          print(paste("Retained:", length(iter_dist), "/", n_before))
         }
+        ### edited by Sherry above###
+        
         est <- fitdist(iter_dist,'norm')
         mu_d[j] <- est$estimate[1]
         sig_d[j,j] <- 1/est$estimate[2]^2
@@ -157,7 +180,11 @@ make_priors <- function(model,prior_dist,id,included_format=FALSE,included_list=
         if(j==1){
           est <- fitdist(iter_dist,dtruncnorm,method='mle',start=list(mean=mean(iter_dist),sd=0.5),fix.arg=list(a=lb-eps,b=ub+eps))
         } else{
-          est <- fitdist(iter_dist,dtruncnorm,method='mle',start=list(mean=max(iter_dist),sd=10),fix.arg=list(a=lb-eps,b=ub+eps))
+          est <- fitdist(iter_dist, dtruncnorm,
+                         method='mle',
+                         start=list(mean=max(iter_dist),sd=10),
+                         fix.arg=list(a=lb-eps,b=ub+eps),
+                         control = list(maxit = 10000))  ##this line added by Sherry##
         }
         
         mu_B[j,j]=est$estimate[1]

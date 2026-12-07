@@ -168,9 +168,6 @@ for (pred_day in 8:Tfinal) {
 # function run_mle_fit() in mle_coef_fit.R
 # # #
 
-# make prediction for all participants, day 8 - ,
-# first ignore time and get overall AUROC(for all participants) and LOG LOSS(all observations)(make negative prediction zero, above 1-1)
-# include day 30, second day 30, should be better.(probability on each 30 days and overall)
 
 write.csv(
   pred_out,

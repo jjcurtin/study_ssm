@@ -25,18 +25,19 @@ raw_data$day <- ave(
   raw_data$subid,
   FUN = seq_along
 )
-# remove participants with fewer than 8 model days
+# Keep participants with all three complete windows
+# At least 79 model days are required
 participant_n <- ave(
   raw_data$subid,
   raw_data$subid,
   FUN = length
 )
 
-raw_data <- raw_data[participant_n >= 8, ]
+raw_data <- raw_data[participant_n >= 79, ]
 
 write.csv(
   raw_data,
-  "S:/ssm_capstone/data_processed/processed_features_ema_ssm_1x_day_24h.csv",
+  "S:/ssm_capstone/data_processed/filtered_features_ema_ssm_1x_day_24h.csv",
   row.names = FALSE
 )
 

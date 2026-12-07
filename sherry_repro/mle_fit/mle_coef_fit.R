@@ -1,5 +1,5 @@
 # this script came from eric in eric/all/coef_fitting folder
-# we are currently using these functions: make_zero_priors()
+# we are currently using these functions: make_zero_priors(),make_mle_coef_frame(),check_mle_flip()
 
 run_mle_fit <- function(subid_data,subid_info,fit_lapse=FALSE){
   
