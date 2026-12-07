@@ -5,3 +5,5 @@
 .DS_Store
 study_ssm.Rproj
 .positai
+sherry_repro/jobs.csv
+sherry_repro/jobs_old.csv
