@@ -180,12 +180,27 @@ make_priors <- function(model,prior_dist,id,included_format=FALSE,included_list=
         if(j==1){
           est <- fitdist(iter_dist,dtruncnorm,method='mle',start=list(mean=mean(iter_dist),sd=0.5),fix.arg=list(a=lb-eps,b=ub+eps))
         } else{
-          est <- fitdist(iter_dist, dtruncnorm,
-                         method='mle',
-                         start=list(mean=max(iter_dist),sd=10),
-                         fix.arg=list(a=lb-eps,b=ub+eps),
-                         control = list(maxit = 10000))  ##this line added by Sherry##
+          ### Modified by Sherry below ###
+          # Retry with a different starting value if fitting fails
+          est <- tryCatch(
+            fitdist(iter_dist, dtruncnorm,
+                    method='mle',
+                    start=list(mean=max(iter_dist), sd=10),
+                    fix.arg=list(a=lb-eps,b=ub+eps),
+                    control=list(maxit=10000)),
+            
+            error = function(e){
+              message("Retrying b22 prior fitting with sd = 5")
+              
+              fitdist(iter_dist, dtruncnorm,
+                      method='mle',
+                      start=list(mean=max(iter_dist), sd=5),
+                      fix.arg=list(a=lb-eps,b=ub+eps),
+                      control=list(maxit=10000))
+            }
+          )
         }
+        ### Modified by Sherry above ###
         
         mu_B[j,j]=est$estimate[1]
         sig_B[j,j] <- 1/est$estimate[2]^2

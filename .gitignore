@@ -7,3 +7,5 @@ study_ssm.Rproj
 .positai
 sherry_repro/jobs.csv
 sherry_repro/jobs_old.csv
+sherry_repro/fitone_prior_test.R
+sherry_repro/script.R
